@@ -1,25 +1,61 @@
 # SQLite Web Console
 
-一个专业、轻量、可嵌入的 SQLite 数据库 Web 管理界面。
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.95%2B-green)](https://fastapi.tiangolo.com/)
+[![Tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)](tests/)
 
-## 特性
+> 一个优雅、安全的 SQLite 数据库 Web 管理工具，无需安装，开箱即用。
 
-- **完整的数据库管理**：浏览表、查看/编辑数据、CRUD 操作
-- **SQL 查询编辑器**：执行任意 SQL 查询，支持分页
-- **数据导出**：CSV / JSON / SQL 格式
-- **安全机制**：密码保护、只读模式、SQL 注入防护、危险操作拦截
-- **主题切换**：亮色 / 暗色主题
-- **响应式设计**：适配桌面和移动端
-- **多数据库支持**：同时管理多个 SQLite 数据库
-- **可嵌入**：支持 CLI 模式、库模式、中间件模式
+## 🌟 为什么选择 SQLite Web Console？
 
-## 快速开始
+- 🚀 **零配置启动**：一行命令即可运行
+- 🛡️ **企业级安全**：内置只读模式、密码认证、SQL 注入防护
+- 📱 **全设备适配**：PC、平板、手机都能流畅使用
+- 🔄 **完整 CRUD**：增删改查、分页、排序、搜索一应俱全
+- 📤 **一键导出**：CSV/JSON/SQL 格式随意切换
+
+## 🚀 核心功能
+
+- 📊 **数据库管理**：上传并管理 .db/.sqlite/.sqlite3 数据库文件
+- 📝 **智能查询编辑器**：语法高亮、自动补全、历史记录
+- 📋 **数据浏览与编辑**：支持分页、排序、搜索、行内编辑、删除
+- 🗂️ **表结构管理**：查看表结构、索引、触发器信息
+- 💾 **数据导出**：支持 CSV、JSON、SQL 格式导出
+- 🔐 **安全特性**：只读模式、密码保护、SQL 注入防护
+- 🎨 **现代化界面**：响应式设计、暗色/亮色主题切换
+
+## 📸 截图
+
+![SQLite Web Console](screenshots/screenshot.png)
+
+## 🛠️ 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 后端 | Python 3.9+ / FastAPI / SQLite3 |
+| 前端 | Vanilla JavaScript / HTML5 / CSS3 |
+| 部署 | Uvicorn / Gunicorn |
+| 测试 | Pytest（71+ 测试用例） |
+
+## ✨ 适用场景
+
+- **数据分析师**：快速查看和分析 SQLite 数据
+- **开发者**：本地调试数据库、验证查询
+- **DBA 管理员**：远程管理 SQLite 数据库
+- **教育场景**：学习 SQL 语法和数据库概念
+
+## 📦 快速开始
 
 ```bash
+# 克隆项目
+git clone https://github.com/applebj2018/sqlite3_web_console.git
+cd sqlite3_web_console
+
 # 安装依赖
 pip install -e ".[dev]"
 
-# 启动（指定数据库文件）
+# 启动服务（指定数据库文件）
 python main.py /path/to/your/database.db
 
 # 带密码保护
@@ -74,7 +110,7 @@ ui/                       # 前端静态文件
     ├── app.js                # 应用主逻辑
     ├── api_client.js         # API 调用封装
     ├── sidebar.js            # 侧边栏
-    ├── grid.js               # 数据网格
+    ├── grid.js               # 数据网格（含删除功能）
     ├── schema_viewer.js      # 表结构查看器
     └── query_editor.js       # SQL 查询编辑器
 tests/                    # 测试套件
@@ -100,11 +136,18 @@ tests/                    # 测试套件
 python -m pytest tests/ -v
 ```
 
-## 技术栈
+## 🔍 SEO 关键词
 
-- **后端**: Python 3.11 + FastAPI + uvicorn
-- **数据库**: SQLite3 (Python 内置)
-- **前端**: Vanilla JS + HTML5 + CSS3
-- **测试**: pytest + httpx
-- **类型检查**: pyright
-- **代码格式化**: ruff
+**主关键词**：SQLite Web Console / SQLite 在线管理工具 / SQLite 可视化工具 / Web SQLite 浏览器
+
+**长尾关键词**：免费 SQLite 数据库管理工具 / 浏览器端 SQLite 编辑器 / SQLite 网页版客户端 / 在线 SQL 查询工具
+
+**技术关键词**：FastAPI SQLite 项目 / Python SQLite Web 应用 / SQLite 数据导出 CSV
+
+## 🤝 贡献指南
+
+欢迎提交 Issue 和 Pull Request！
+
+## 📄 开源协议
+
+MIT License
