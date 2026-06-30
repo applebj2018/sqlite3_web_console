@@ -223,6 +223,24 @@ class DataGrid {
         const pkCol = this.schema.primary_keys?.[0] || this.columns[0];
         const pkValue = row[pkCol];
         const formHTML = this._buildFormHTML(row, true, pkCol);
+
+        const grid = this;
+        const onDelete = async () => {
+            if (confirm(`确定要删除 ID=${pkValue} 的记录吗？`)) {
+                try {
+                    await apiClient.deleteRow(grid.tableName, pkValue);
+                    Toast.success('删除成功');
+                    grid.loadData();
+                    await App.sidebar.loadTables();
+                    return true;
+                } catch (err) {
+                    Toast.error(`删除失败: ${err.message}`);
+                    return false;
+                }
+            }
+            return false;
+        };
+
         Modal.open(`编辑行 - ${this.tableName} (ID: ${pkValue})`, formHTML, async () => {
             const data = this._collectFormData(true);
             try {
@@ -232,35 +250,7 @@ class DataGrid {
             } catch (err) {
                 Toast.error(`更新失败: ${err.message}`);
             }
-        });
-
-        // 添加删除按钮
-        const footer = document.querySelector('.modal__footer');
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'btn btn--danger';
-        deleteBtn.textContent = '删除';
-        deleteBtn.style.marginRight = 'auto';
-        deleteBtn.addEventListener('click', async () => {
-            if (confirm(`确定要删除 ID=${pkValue} 的记录吗？`)) {
-                try {
-                    await apiClient.deleteRow(this.tableName, pkValue);
-                    Toast.success('删除成功');
-                    Modal.close();
-                    this.loadData();
-                    await App.sidebar.loadTables();
-                } catch (err) {
-                    Toast.error(`删除失败: ${err.message}`);
-                }
-            }
-        });
-        footer.insertBefore(deleteBtn, footer.firstChild);
-        // 清理：关闭时移除删除按钮
-        const origClose = Modal.close.bind(Modal);
-        Modal.close = () => {
-            if (deleteBtn.parentNode) deleteBtn.remove();
-            origClose();
-            Modal.close = origClose;
-        };
+        }, onDelete);
     }
 
     /** 构建表单 HTML */

@@ -118,23 +118,39 @@ const Modal = {
         document.getElementById('modalCloseBtn').addEventListener('click', () => this.close());
         document.getElementById('modalCancelBtn').addEventListener('click', () => this.close());
         document.getElementById('modalConfirmBtn').addEventListener('click', () => this.confirm());
+        document.getElementById('modalDeleteBtn').addEventListener('click', () => this.deleteConfirm());
     },
 
-    open(title, bodyHTML, onConfirm) {
+    open(title, bodyHTML, onConfirm, onDelete) {
         this.title.textContent = title;
         this.body.innerHTML = bodyHTML;
         this.onConfirm = onConfirm;
+        this.onDelete = onDelete;
+
+        // 显示/隐藏删除按钮
+        const deleteBtn = document.getElementById('modalDeleteBtn');
+        if (deleteBtn) {
+            deleteBtn.style.display = onDelete ? '' : 'none';
+        }
         this.overlay.classList.remove('view--hidden');
     },
 
     close() {
         this.overlay.classList.add('view--hidden');
         this.onConfirm = null;
+        this.onDelete = null;
     },
 
     confirm() {
         if (this.onConfirm) this.onConfirm();
         this.close();
+    },
+
+    async deleteConfirm() {
+        if (this.onDelete) {
+            const shouldClose = await this.onDelete();
+            if (shouldClose) this.close();
+        }
     }
 };
 
