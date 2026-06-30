@@ -1,0 +1,35 @@
+[project]
+name = "sqlite3-console"
+version = "0.1.0"
+description = "A lightweight, embeddable SQLite Web Console"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "pydantic>=2.0",
+    "python-multipart>=0.0.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.25",
+    "pyright>=1.1",
+    "ruff>=0.1",
+]
+
+[project.scripts]
+sqlite-console = "main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLite Web Console</title>
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <!-- 登录对话框 -->
+    <div class="modal-overlay view--hidden" id="loginOverlay">
+        <div class="modal modal--sm">
+            <div class="modal__header">
+                <h3>身份验证</h3>
+            </div>
+            <div class="modal__body">
+                <p style="margin-bottom:1rem;color:var(--color-text-secondary)">请输入访问密码以继续</p>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" class="input" id="loginUser" value="admin">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" class="input" id="loginPass" autofocus>
+                </div>
+                <div id="loginError" class="form-hint" style="color:var(--color-danger);display:none"></div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--primary" id="loginBtn">登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header__left">
+            <h1 class="header__title">SQLite Web Console</h1>
+            <span class="header__db-name" id="dbName"></span>
+        </div>
+        <div class="header__right">
+            <button class="btn btn--icon" id="themeToggle" title="切换主题" aria-label="切换主题">
+                <span class="icon-icon">&#9672;</span>
+            </button>
+            <button class="btn btn--icon" id="refreshBtn" title="刷新" aria-label="刷新">
+                <span class="icon-icon">&#8635;</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- 侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__search">
+                <input type="text" class="input input--search" id="tableSearch" placeholder="搜索表...">
+            </div>
+            <div class="sidebar__list" id="tableList">
+                <!-- 表列表由 sidebar.js 动态生成 -->
+            </div>
+            <div class="sidebar__footer" id="dbInfo">
+                <!-- 数据库信息 -->
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 欢迎页面 -->
+            <div class="view view--welcome" id="welcomeView">
+                <div class="welcome">
+                    <h2>欢迎使用 SQLite Web Console</h2>
+                    <p>从左侧选择一个表开始浏览数据，或使用 SQL 编辑器执行查询。</p>
+                    <div class="welcome__stats" id="welcomeStats"></div>
+                </div>
+            </div>
+
+            <!-- 数据网格视图 -->
+            <div class="view view--hidden" id="gridView">
+                <div class="grid-toolbar">
+                    <div class="grid-toolbar__left">
+                        <h2 class="grid-toolbar__title" id="gridTitle"></h2>
+                        <span class="grid-toolbar__count" id="gridCount"></span>
+                    </div>
+                    <div class="grid-toolbar__right">
+                        <div class="search-box">
+                            <input type="text" class="input input--search" id="rowSearch" placeholder="搜索数据...">
+                        </div>
+                        <select class="select" id="pageSizeSelect">
+                            <option value="10">10 行/页</option>
+                            <option value="25" selected>25 行/页</option>
+                            <option value="50">50 行/页</option>
+                            <option value="100">100 行/页</option>
+                        </select>
+                        <button class="btn btn--primary" id="addRowBtn">+ 新增</button>
+                        <button class="btn btn--secondary" id="exportBtn">导出</button>
+                    </div>
+                </div>
+
+                <!-- 数据表格 -->
+                <div class="grid-container">
+                    <table class="data-table" id="dataTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination" id="pagination">
+                    <button class="btn btn--sm" id="prevPageBtn">上一页</button>
+                    <span class="pagination__info" id="pageInfo"></span>
+                    <button class="btn btn--sm" id="nextPageBtn">下一页</button>
+                </div>
+            </div>
+
+            <!-- Schema 查看器 -->
+            <div class="view view--hidden" id="schemaView">
+                <div class="schema-toolbar">
+                    <h2 class="schema-toolbar__title" id="schemaTitle"></h2>
+                    <button class="btn btn--secondary" id="backToGridBtn">返回数据</button>
+                </div>
+                <div class="schema-content" id="schemaContent">
+                    <!-- Schema 内容由 schema_viewer.js 填充 -->
+                </div>
+            </div>
+
+            <!-- SQL 查询编辑器 -->
+            <div class="view view--hidden" id="queryView">
+                <div class="query-toolbar">
+                    <h2>SQL 查询编辑器</h2>
+                    <button class="btn btn--primary" id="executeQueryBtn">&#9654; 执行</button>
+                </div>
+                <div class="query-editor">
+                    <textarea class="textarea" id="sqlEditor" placeholder="输入 SQL 查询语句..."
+                              spellcheck="false"></textarea>
+                </div>
+                <div class="query-result" id="queryResult">
+                    <div class="query-result__info" id="queryInfo"></div>
+                    <div class="query-result__table">
+                        <table class="data-table" id="queryTable">
+                            <thead id="queryTableHead"></thead>
+                            <tbody id="queryTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="queryPagination" style="display:none">
+                        <button class="btn btn--sm" id="queryPrevBtn">上一页</button>
+                        <span class="pagination__info" id="queryPageInfo"></span>
+                        <button class="btn btn--sm" id="queryNextBtn">下一页</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部导航标签 -->
+            <nav class="bottom-nav">
+                <button class="nav-tab nav-tab--active" data-view="grid">数据浏览</button>
+                <button class="nav-tab" data-view="schema">表结构</button>
+                <button class="nav-tab" data-view="query">SQL 编辑器</button>
+            </nav>
+        </main>
+    </div>
+
+    <!-- 模态对话框 -->
+    <div class="modal-overlay view--hidden" id="modalOverlay">
+        <div class="modal">
+            <div class="modal__header">
+                <h3 id="modalTitle"></h3>
+                <button class="btn btn--icon modal__close" id="modalCloseBtn">&#10005;</button>
+            </div>
+            <div class="modal__body" id="modalBody"></div>
+            <div class="modal__footer">
+                <button class="btn btn--secondary" id="modalCancelBtn">取消</button>
+                <button class="btn btn--primary" id="modalConfirmBtn">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 加载指示器 -->
+    <div class="loading-overlay view--hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="static/js/api_client.js"></script>
+    <script src="static/js/app.js"></script>
+    <script src="static/js/sidebar.js"></script>
+    <script src="static/js/grid.js"></script>
+    <script src="static/js/schema_viewer.js"></script>
+    <script src="static/js/query_editor.js"></script>
+</body>
+</html>
